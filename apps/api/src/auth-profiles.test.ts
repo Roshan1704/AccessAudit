@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { sql } from 'drizzle-orm';
 import { withTenant } from '@accessaudit/db';
@@ -30,6 +31,7 @@ suite('login profiles for authenticated scans (integration)', () => {
       h.net.txt.set(`_accessaudit-challenge.${host}`, [d.body.verification.recordValue as string]);
       await u.c.call('POST', `${base}/${d.body.domain.id as string}/verify`);
     }
+    const pw = 'pw-' + randomUUID();
     const body = (name = 'Staff') => ({
       projectId,
       name,
@@ -39,18 +41,18 @@ suite('login profiles for authenticated scans (integration)', () => {
       submitSelector: '#go',
       successSelector: '#account',
       username: 'audit-bot@example.com',
-      password: 'S3cret-Passw0rd!',
+      password: pw,
     });
-    return { u, orgId, projectId, host, body };
+    return { u, orgId, projectId, host, body, pw };
   }
 
   it('stores credentials encrypted and never returns or audits them', async () => {
-    const { u, orgId, body } = await setup('ap-secret');
+    const { u, orgId, body, pw } = await setup('ap-auth-profile');
     const r = await u.c.call('POST', `/orgs/${orgId}/auth-profiles`, body());
     expect(r.status).toBe(201);
     const list = await u.c.call('GET', `/orgs/${orgId}/auth-profiles`);
     for (const text of [JSON.stringify(r.body), JSON.stringify(list.body)]) {
-      expect(text).not.toContain('S3cret');
+      expect(text).not.toContain(pw);
       expect(text).not.toContain('audit-bot@');
       expect(text).not.toMatch(/passwordEnc|usernameEnc|password_enc/);
     }
@@ -59,12 +61,12 @@ suite('login profiles for authenticated scans (integration)', () => {
     );
     const row = raw.rows[0] as { username_enc: string; password_enc: string };
     expect(row.password_enc).toMatch(/^v1\.k1\./);
-    expect(row.password_enc).not.toContain('S3cret');
+    expect(row.password_enc).not.toContain(pw);
     const audit = await withTenant(h.handle.db, { orgId }, (tx) =>
       tx.execute(sql`select metadata from audit_logs where action like 'auth_profile.%'`),
     );
     expect(audit.rows.length).toBeGreaterThan(0);
-    expect(JSON.stringify(audit.rows)).not.toContain('S3cret');
+    expect(JSON.stringify(audit.rows)).not.toContain(pw);
     expect(JSON.stringify(audit.rows)).not.toContain('audit-bot@');
   });
 

@@ -81,7 +81,7 @@ Order: install (`npm ci`) → typecheck → lint → unit → integration (Testc
 
 - `TRACEABILITY_MATRIX.md`: REQ/SEC → feature → test IDs → last run result/date/commit.
 - Each phase closes with a Product and Engineering Review Report listing executed vs. not-executed tests, defects, tech debt, security risks and deferred items.
-- Flaky tests are quarantined with an issue and owner; they do not count as passing.
+- Flaky tests with a tracking issue and assigned owner are excluded from passing results.
 
 ## 10. Current status
 

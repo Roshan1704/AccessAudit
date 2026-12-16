@@ -443,9 +443,6 @@ export default function Home() {
             </ul>
           </div>
         </div>
-        <div className="section-inner footer-base">
-          © {new Date().getFullYear()} AccessAudit. All rights reserved.
-        </div>
       </footer>
     </div>
   );

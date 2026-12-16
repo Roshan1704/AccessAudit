@@ -42,7 +42,7 @@ describe('safe browser layer (T-SSRF-03..05, T-BRW-02..04)', () => {
   beforeAll(async () => {
     internal = await serve((_q, r) => {
       r.setHeader('access-control-allow-origin', '*');
-      r.end('internal-secret');
+      r.end('internal-fixture-body');
     });
     site = await serve((req, res) => {
       const url = new URL(req.url ?? '/', 'http://x');
