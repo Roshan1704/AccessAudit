@@ -1,8 +1,6 @@
 # Testing Strategy
 
-> **Note (2026-11-16):** dated results and counts in this document are historical. Current test status is only in [PROJECT_STATUS](PROJECT_STATUS.md), section "Authoritative current status".
-
-> Test and verification status: the single authority is [PROJECT_STATUS](PROJECT_STATUS.md), section "Current verified baseline". Figures below are historical.
+Test results and counts in this document are historical; PROJECT_STATUS.md contains the current verified test status.
 
 Status: Draft v0.1 · Date: 2026-11-11
 
@@ -80,7 +78,7 @@ Order: install (`npm ci`) → typecheck → lint → unit → integration (Testc
 ## 9. Reporting
 
 - `TRACEABILITY_MATRIX.md`: REQ/SEC → feature → test IDs → last run result/date/commit.
-- Each phase closes with a Product and Engineering Review Report listing executed vs. not-executed tests, defects, tech debt, security risks and deferred items.
+- Each phase ends with a status summary of executed and not-executed tests, defects and deferred items.
 - Flaky tests with a tracking issue and assigned owner are excluded from passing results.
 
 ## 10. Current status
