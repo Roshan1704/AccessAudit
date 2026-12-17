@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { EnvKeyProvider } from './key-provider.js';
 import { generateToken, hashToken, safeEqualHex } from './tokens.js';
@@ -32,7 +33,7 @@ describe('EnvKeyProvider', () => {
   });
 
   it('returns the key by id and rejects unknown ids', () => {
-    const p = new EnvKeyProvider('k1', Buffer.alloc(32, 7).toString('base64'));
+    const p = new EnvKeyProvider('k1', randomBytes(32).toString('base64'));
     expect(p.getKey().length).toBe(32);
     expect(() => p.getKey('nope')).toThrow();
   });

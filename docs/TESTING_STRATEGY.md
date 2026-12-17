@@ -87,7 +87,7 @@ Order: install (`npm ci`) → typecheck → lint → unit → integration (Testc
 
 Updated 2026-11-12. Phase 1, Phase 2 and the Phase 5 aggregates and UI work are implemented. Playwright ran 15 tests (phase1, phase2, phase5), all passed; phase5 runs axe-core on every UI route that does not need scan data. `npx vitest run` ran 21 files, 246 tests, all passed (needs `TEST_DATABASE_URL`, `TEST_WORKER_DATABASE_URL`, `TEST_REDIS_URL`; DB and Redis tests skip without them). Playwright e2e covers register to authenticated scan to findings and the quick check. Results per requirement are in TRACEABILITY_MATRIX. Not covered: screen readers, browsers other than Chrome, real DNS and real-site robots, container sandbox, GitHub CI run, accuracy on real sites.
 
-## 11. Vertical-slice e2e and deferred suites (PM decision 2026-11-11)
+## 11. Vertical-slice e2e and deferred suites
 
 **Vertical-slice e2e (partly executed; see [PROJECT_STATUS](PROJECT_STATUS.md) for current results; no separate fixture-site journey exists yet):** Playwright test against the real stack and a fixture site: register → org → project → verify domain (DNS TXT stub resolver in test env / well-known file served by fixture) → start scan (robots respected) → crawl → axe findings with evidence → remediation shown → modify fixture → rescan → compare shows resolved/persistent/new. Owner: Phase 6 closes it; partial steps are exercised from Phase 1.
 

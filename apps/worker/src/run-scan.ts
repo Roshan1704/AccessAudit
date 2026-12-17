@@ -190,9 +190,7 @@ export async function runScan(deps: RunDeps, payload: ScanJobPayload): Promise<R
   };
 
   const scan = await withTenant(db, { orgId }, async (tx): Promise<ScanRow | undefined> => {
-    const [row] = await tx.select().from(scans).where(eq(scans.id, scanId)).limit(1);
-    if (row === undefined || row.status !== 'queued') return undefined;
-    await tx
+    const [row] = await tx
       .update(scans)
       .set({
         status: 'running',
@@ -200,7 +198,9 @@ export async function runScan(deps: RunDeps, payload: ScanJobPayload): Promise<R
         updatedAt: new Date(),
         engineVersions: { engine: ENGINE_VERSION, axe: AXE_VERSION },
       })
-      .where(eq(scans.id, scanId));
+      .where(and(eq(scans.id, scanId), eq(scans.status, 'queued')))
+      .returning();
+    if (row === undefined) return undefined;
     const [job] = await tx.select().from(scanJobs).where(eq(scanJobs.scanId, scanId)).limit(1);
     await setJob(tx, orgId, scanId, {
       status: 'running',

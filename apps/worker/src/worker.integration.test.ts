@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import http from 'node:http';
 import net from 'node:net';
 import { eq } from 'drizzle-orm';
@@ -36,7 +36,7 @@ const ACCOUNT = `<!doctype html><html lang="en"><head><meta charset="utf-8"><tit
 const LOGIN = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Login</title></head>
 <body><main><h1>Login</h1><form method="post" action="/login"><label for="user">User</label><input id="user" name="user">
 <label for="pass">Password</label><input id="pass" name="pass" type="password"><button id="go" type="submit">Go</button></form></main></body></html>`;
-const TEST_KEY = Buffer.alloc(32, 9).toString('base64');
+const TEST_KEY = randomBytes(32).toString('base64');
 const hits: string[] = [];
 
 const dbUrl = process.env['TEST_DATABASE_URL'];

@@ -112,7 +112,7 @@ export const updateFindingSchema = z
   })
   .strict()
   .refine((v) => v.status !== undefined || v.assigneeId !== undefined, {
-    message: 'Provide status or assigneeId.',
+    error: 'Provide status or assigneeId.',
   });
 
 export const findingCommentSchema = z.object({ body: z.string().trim().min(1).max(2000) }).strict();
@@ -142,5 +142,5 @@ export const updateScheduleSchema = z
   .object({ enabled: z.boolean().optional(), frequency: z.enum(['daily', 'weekly']).optional() })
   .strict()
   .refine((v) => v.enabled !== undefined || v.frequency !== undefined, {
-    message: 'Provide enabled or frequency.',
+    error: 'Provide enabled or frequency.',
   });

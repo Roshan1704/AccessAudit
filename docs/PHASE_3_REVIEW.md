@@ -56,7 +56,7 @@ Most of Phase 3 was delivered in the merged Phase 2 (see PROJECT_STATUS). This p
 
 - Quick check and scans depend on a running worker and Redis; a stopped worker leaves jobs queued with a "checking" screen and no error. Consider a visible "worker unavailable" state in Phase 5 hardening.
 - `ALLOW_PRIVATE_TARGETS=true` weakens SSRF protection. It is development-only and logs a warning, but `infra/env.template` should carry an explicit `false` default with a comment.
-- Development-password fallbacks remain in `playwright.config.ts` and `e2e/phase2.spec.ts`.
+- E2E test passwords and the test session secret are generated at runtime.
 
 ## Decisions requested from the Product Manager
 

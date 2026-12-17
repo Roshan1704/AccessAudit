@@ -60,5 +60,8 @@ export function loadConfig(env: Record<string, string | undefined>): AppConfig {
     const msg = parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ');
     throw new Error(`Invalid configuration: ${msg}`);
   }
+  if (parsed.data.NODE_ENV === 'production' && parsed.data.ALLOW_PRIVATE_TARGETS) {
+    throw new Error('Invalid configuration: ALLOW_PRIVATE_TARGETS must be false in production');
+  }
   return parsed.data;
 }

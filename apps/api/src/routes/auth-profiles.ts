@@ -1,5 +1,5 @@
 import { AppError, createAuthProfileSchema } from '@accessaudit/shared';
-import { authProfiles, authorizedDomains, withTenant } from '@accessaudit/db';
+import { authProfiles, authorizedDomains, projects, withTenant } from '@accessaudit/db';
 import { checkUrl, sealSecret } from '@accessaudit/security';
 import { and, desc, eq } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
@@ -78,6 +78,13 @@ export function authProfileRoutes(app: FastifyInstance, deps: Deps): void {
           );
         if (!domain)
           throw new AppError('DOMAIN_NOT_VERIFIED', 'Verify ownership of the login domain first.');
+        // Serialize profile creation per project so concurrent requests cannot exceed the quota.
+        await tx
+          .select({ id: projects.id })
+          .from(projects)
+          .where(eq(projects.id, project.id))
+          .for('update');
+
         const existing = await tx
           .select({ id: authProfiles.id })
           .from(authProfiles)

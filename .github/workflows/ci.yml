@@ -10,14 +10,21 @@ jobs:
         image: postgres:16
         env:
           POSTGRES_USER: accessaudit
-          POSTGRES_PASSWORD: ci_only_password
+          POSTGRES_PASSWORD: ${{ github.run_id }}
           POSTGRES_DB: accessaudit
         ports: ['5432:5432']
         options: >-
           --health-cmd "pg_isready -U accessaudit" --health-interval 5s --health-retries 10
+      redis:
+        image: redis:7
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-retries 10
     env:
-      MIGRATION_DATABASE_URL: postgresql://accessaudit:ci_only_password@localhost:5432/accessaudit
-      TEST_DATABASE_URL: postgresql://aa_api:ci_only_api_password@localhost:5432/accessaudit
+      MIGRATION_DATABASE_URL: postgresql://accessaudit:${{ github.run_id }}@localhost:5432/accessaudit
+      TEST_DATABASE_URL: postgresql://aa_api:${{ github.run_id }}@localhost:5432/accessaudit
+      TEST_WORKER_DATABASE_URL: postgresql://aa_worker:${{ github.run_id }}@localhost:5432/accessaudit
+      TEST_REDIS_URL: redis://localhost:6379
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -29,14 +36,40 @@ jobs:
       - run: npx eslint . --max-warnings=0
       - run: npx prettier --check .
       - run: npm run db:migrate
-      - name: Set CI-only login role password
-        run: psql "$MIGRATION_DATABASE_URL" -c "ALTER ROLE aa_api LOGIN PASSWORD 'ci_only_api_password'"
+      - name: Set CI-only app role passwords
+        run: psql "$MIGRATION_DATABASE_URL" -c "ALTER ROLE aa_api LOGIN PASSWORD '${{ github.run_id }}'; ALTER ROLE aa_worker LOGIN PASSWORD '${{ github.run_id }}'"
       - run: npx vitest run
+      - name: Generate ephemeral e2e keys
+        run: |
+          node <<'NODE'
+          const { appendFileSync } = require('node:fs');
+          const { randomBytes } = require('node:crypto');
+          appendFileSync(process.env.GITHUB_ENV,
+            'SESSION_COOKIE_SECRET=' + randomBytes(32).toString('base64') + '\n' +
+            'CREDENTIAL_ENCRYPTION_KEY=' + randomBytes(32).toString('base64') + '\n');
+          NODE
       - run: npm run build -w @accessaudit/web
+      - name: Start worker for e2e
+        run: |
+          npm run start -w @accessaudit/worker > worker.log 2>&1 &
+          for attempt in {1..30}; do
+            if grep -q "worker ready" worker.log; then exit 0; fi
+            sleep 1
+          done
+          cat worker.log
+          exit 1
+        env:
+          DATABASE_URL: ${{ env.TEST_DATABASE_URL }}
+          WORKER_DATABASE_URL: ${{ env.TEST_WORKER_DATABASE_URL }}
+          REDIS_URL: ${{ env.TEST_REDIS_URL }}
+          WEB_ORIGIN: http://localhost:3000
+          SESSION_COOKIE_SECRET: ${{ env.SESSION_COOKIE_SECRET }}
+          CREDENTIAL_ENCRYPTION_KEY: ${{ env.CREDENTIAL_ENCRYPTION_KEY }}
+          BROWSER_CHANNEL: chrome
       - name: E2E (Playwright, installed Chrome)
         run: npx playwright test
         env:
-          DATABASE_URL: postgresql://aa_api:ci_only_api_password@localhost:5432/accessaudit
+          DATABASE_URL: postgresql://aa_api:${{ github.run_id }}@localhost:5432/accessaudit
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -1,8 +1,9 @@
+import { randomBytes } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { EnvKeyProvider } from './key-provider.js';
 import { openSecret, sealSecret } from './secret-box.js';
 
-const keys = new EnvKeyProvider('k1', Buffer.alloc(32, 1).toString('base64'));
+const keys = new EnvKeyProvider('k1', randomBytes(32).toString('base64'));
 
 describe('secret box', () => {
   it('round-trips and never contains the plaintext', () => {

@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { defineConfig } from '@playwright/test';
 
 // The e2e database URL must be supplied through the environment; there is no built-in credential.
@@ -30,7 +31,9 @@ export default defineConfig({
       env: {
         DATABASE_URL: dbUrl,
         SESSION_COOKIE_SECRET:
-          process.env['SESSION_COOKIE_SECRET'] ?? 'e2e-only-secret-not-for-production-0123456789',
+          process.env['SESSION_COOKIE_SECRET'] ?? randomBytes(32).toString('base64'),
+        CREDENTIAL_ENCRYPTION_KEY:
+          process.env['CREDENTIAL_ENCRYPTION_KEY'] ?? randomBytes(32).toString('base64'),
         WEB_ORIGIN: 'http://localhost:3000',
         API_PORT: '4000',
       },

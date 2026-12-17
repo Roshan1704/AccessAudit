@@ -36,7 +36,7 @@ export function authRoutes(app: FastifyInstance, deps: Deps): void {
   // Verified against when the account does not exist, so response time does not reveal account existence.
   let dummyHash: Promise<string> | undefined;
   const getDummy = (): Promise<string> =>
-    (dummyHash ??= deps.hasher.hash('not-a-real-password-for-timing'));
+    (dummyHash ??= deps.hasher.hash('timing-only-dummy-input'));
 
   const invalidLogin = (): AppError =>
     new AppError('UNAUTHENTICATED', 'Invalid email or password.');

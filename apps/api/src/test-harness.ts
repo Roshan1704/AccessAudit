@@ -1,3 +1,4 @@
+import { randomBytes, randomUUID } from 'node:crypto';
 import { createDb, type DbHandle } from '@accessaudit/db';
 import { EnvKeyProvider, ScryptPasswordHasher } from '@accessaudit/security';
 import { loadConfig } from '@accessaudit/shared';
@@ -15,8 +16,8 @@ import type {
 } from './deps.js';
 
 export const ORIGIN = 'http://localhost:3000';
-export const TEST_CREDENTIAL_KEY = Buffer.alloc(32, 7).toString('base64');
-export const PASSWORD = 'correct horse battery staple';
+export const TEST_CREDENTIAL_KEY = randomBytes(32).toString('base64');
+export const PASSWORD = 'test-' + randomUUID();
 
 /** DNS + HTTPS fakes with controllable answers. */
 export class FakeNet implements DnsResolver, PinnedFetcher {
@@ -109,7 +110,7 @@ export async function makeHarness(databaseUrl: string): Promise<Harness> {
     LOG_LEVEL: 'silent',
     DATABASE_URL: databaseUrl,
     WEB_ORIGIN: ORIGIN,
-    SESSION_COOKIE_SECRET: 'test-only-secret-test-only-secret-0123456789',
+    SESSION_COOKIE_SECRET: randomBytes(32).toString('base64'),
     DOMAIN_REVALIDATE_DAYS: '30',
     QUICK_CHECK_POW_BITS: '8',
     CREDENTIAL_ENCRYPTION_KEY: TEST_CREDENTIAL_KEY,
