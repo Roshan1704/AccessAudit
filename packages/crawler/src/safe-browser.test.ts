@@ -1,11 +1,13 @@
 import http from 'node:http';
 import net from 'node:net';
+import { randomUUID } from 'node:crypto';
 import type { Browser } from 'playwright-core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startEgressProxy, type EgressProxy } from './egress-proxy.js';
 import { launchSafeBrowser, openScanContext, safeGoto } from './safe-browser.js';
 
 const PUBLIC_IP = '93.184.216.34';
+const sessionCookie = 'fixture-' + randomUUID();
 
 interface Fixture {
   port: number;
@@ -116,7 +118,7 @@ describe('safe browser layer (T-SSRF-03..05, T-BRW-02..04)', () => {
           return;
         }
         case '/cookie':
-          res.setHeader('set-cookie', 'sid=tenantA; Path=/');
+          res.setHeader('set-cookie', `sid=${sessionCookie}; Path=/`);
           {
             html('<p>cookie set</p>');
             return;
@@ -260,7 +262,7 @@ describe('safe browser layer (T-SSRF-03..05, T-BRW-02..04)', () => {
     await sc.close();
   });
 
-  it('T-BRW-02 contexts do not share cookies', async () => {
+  it('T-BRW-02 browser contexts isolate session state', async () => {
     const a = await openScanContext(browser);
     const b = await openScanContext(browser);
     const pa = await a.context.newPage();
@@ -268,7 +270,7 @@ describe('safe browser layer (T-SSRF-03..05, T-BRW-02..04)', () => {
     await safeGoto(pa, `${SITE}/cookie`);
     await safeGoto(pa, `${SITE}/whoami`);
     await safeGoto(pb, `${SITE}/whoami`);
-    expect(await pa.textContent('#c')).toContain('sid=tenantA');
+    expect(await pa.textContent('#c')).toContain(`sid=${sessionCookie}`);
     expect(await pb.textContent('#c')).toBe('');
     await a.close();
     await b.close();
