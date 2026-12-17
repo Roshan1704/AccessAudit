@@ -10,7 +10,7 @@
  * Idempotent: does nothing when the demo organization already exists.
  * Refuses to run when NODE_ENV=production.
  */
-import { createHash, randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { deflateSync } from 'node:zlib';
 import { eq } from 'drizzle-orm';
 import { Argon2PasswordHasher, generateToken, hashToken } from '@accessaudit/security';
@@ -35,7 +35,7 @@ import {
 
 export const DEMO_ORG_SLUG = 'demo-org-sample-data';
 export const DEMO_EMAIL = 'demo.owner@accessaudit.example';
-export const DEMO_PASSWORD = 'Demo-Password-Only-For-Local-Use-1!';
+export const DEMO_PASSWORD = randomBytes(24).toString('base64url');
 
 type Cls = 'confirmed' | 'strong_potential' | 'manual_verification' | 'informational';
 type Sev = 'critical' | 'serious' | 'moderate' | 'minor' | 'none';
@@ -757,7 +757,7 @@ async function main(): Promise<void> {
     });
 
     process.stdout.write(
-      `demo data created. Sign in as ${DEMO_EMAIL} (password in packages/db/src/seed-demo.ts)\n`,
+      `demo data created. Sign in as ${DEMO_EMAIL} using password ${DEMO_PASSWORD}\n`,
     );
   } finally {
     await handle.close();

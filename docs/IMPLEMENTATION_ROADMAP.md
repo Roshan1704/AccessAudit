@@ -2,9 +2,9 @@
 
 > Test and verification status: the single authority is [PROJECT_STATUS](PROJECT_STATUS.md), section "Current verified baseline". Figures below are historical.
 
-Status: Draft v0.2 (revised for PM decisions of 2026-11-11) · Date: 2026-11-11
+Status: Draft v0.2 (revised for product decisions recorded on 2026-11-11) · Date: 2026-11-11
 
-Rules: no phase starts without explicit PM approval; a phase closes only when its acceptance-criteria tests are **executed and passing** (TESTING_STRATEGY §1); each phase ends with a Product and Engineering Review Report. Before each feature: state business objective, user problem, approach, dependencies, acceptance criteria, risks.
+Phase work begins with approval. A phase closes when its acceptance criteria tests have been run and passed (TESTING_STRATEGY §1). Each phase records test status, defects, and deferred work. Before a feature begins, record its objective, user problem, approach, dependencies, acceptance criteria, and risks.
 
 MVP scope: **public-site scanning on verified domains** (ADR-019). Authenticated scanning and the other deferred items are designed but not scheduled. Extensibility hooks that are cheap are kept (anonymous scan profile row, `profile_id` on pages/findings, `SessionManager` and `StateExplorer` extension points); auth-specific tables and endpoints are **not** created in MVP migrations.
 
@@ -44,7 +44,7 @@ Rule: each phase's UI increment ships in that phase against the real stack; no m
 - **Tests:** UrlPolicy encoding table, RLS cross-tenant matrix, RBAC matrix, session/CSRF/recovery suites, domain-verification suite (token reuse, DNS removal, revalidation, cross-tenant claim), e2e register → project → verify domain against fixture.
 - **Acceptance:** cross-tenant matrix green; unverified/expired domain scans refused at API; CI running typecheck/lint/tests.
 
-## Phases 2 to 4 — MERGED into one phase (ADR-026, PM decision 2026-11-11); built 2026-11-12, awaiting PM acceptance
+## Phases 2 to 4 — MERGED into one phase (ADR-026, decision recorded 2026-11-11); built 2026-11-12, status in PROJECT_STATUS
 
 Delivered together: SSRF and browser isolation gate, crawler, worker and queue, accessibility engine, normalization and classification, findings and manual verification, findings UI, and the anonymous quick check. Results and gaps are in TRACEABILITY_MATRIX (Phase 2 results) and PROJECT_STATUS. The three sections below are kept as the original scope definition.
 

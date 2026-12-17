@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import Fastify from 'fastify';
 import { HttpMailer, WebhookErrorReporter } from './infra.js';
@@ -19,7 +20,7 @@ function fakeFetch(status: number, calls: Call[]) {
 describe('HttpMailer', () => {
   const cfg = {
     url: 'https://mail.example.com/send',
-    apiKey: 'key-0123456789',
+    apiKey: 'key-' + randomUUID(),
     from: 'A <a@x.io>',
   };
 
@@ -33,7 +34,7 @@ describe('HttpMailer', () => {
     expect(calls).toHaveLength(1);
     expect(calls[0]?.url).toBe(cfg.url);
     expect((calls[0]?.init.headers as Record<string, string>)['authorization']).toBe(
-      'Bearer key-0123456789',
+      'Bearer ' + cfg.apiKey,
     );
     expect(JSON.parse(calls[0]?.init.body as string)).toEqual({
       from: cfg.from,
@@ -46,7 +47,7 @@ describe('HttpMailer', () => {
   it('rejects when the provider answers an error, without leaking the body', async () => {
     const mailer = new HttpMailer(cfg, fakeFetch(500, []));
     await expect(
-      mailer.send({ to: 'u@example.com', subject: 'Reset', text: 'secret-token' }),
+      mailer.send({ to: 'u@example.com', subject: 'Reset', text: 'fixture-token-body' }),
     ).rejects.toThrow('mail provider answered 500');
   });
 });

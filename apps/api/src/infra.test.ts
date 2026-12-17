@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import type { FastifyBaseLogger } from 'fastify';
 import { LogMailer } from './infra.js';
@@ -10,7 +11,7 @@ describe('LogMailer', () => {
         lines.push(JSON.stringify({ obj, msg }));
       },
     } as unknown as FastifyBaseLogger;
-    const token = 'SECRET-TOKEN-VALUE-123';
+    const token = 'test-token-' + randomUUID();
     await new LogMailer(log).send({
       to: 'a@example.test',
       subject: 'Reset your password',

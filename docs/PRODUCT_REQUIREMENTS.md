@@ -27,7 +27,7 @@ Non-promises (must be reflected in UI copy, reports and marketing):
 
 ## 3. Scope
 
-### In scope (MVP — PM decision 2026-11-11)
+### In scope (MVP; decision recorded 2026-11-11)
 
 Public-site scanning on verified domains: identity/tenancy, domain verification, safe crawler, axe-core engine with supported WCAG mappings, finding normalization/classification/evidence, essential UI (thin vertical slice early), finding management and scan comparison, AI-assisted explanations, HTML/PDF reports, release validation. Order in `IMPLEMENTATION_ROADMAP.md`.
 

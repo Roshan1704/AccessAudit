@@ -1,6 +1,6 @@
 # Architectural Decision Records
 
-Status key: **Accepted** · **Accepted, deferred** (decision made, implementation postponed) · **Open**. ADR-009 and ADR-017..020 record PM decisions of 2026-11-11. ADR-010 (encryption) stays accepted: it protects integration/AI tokens and is the foundation for future session storage; in the MVP only a `KeyProvider` with an env-key implementation is built.
+Status key: **Accepted** · **Accepted, deferred** (decision made, implementation postponed) · **Open**. ADR-009 and ADR-017..020 record product decisions from 2026-11-11. ADR-010 (encryption) stays accepted: it protects integration/AI tokens and is the foundation for future session storage; in the MVP only a `KeyProvider` with an env-key implementation is built.
 Dates: 2026-11-11. Versions in `package.json` are ranges; exact versions get pinned by the lockfile at first install. The registry lookup was blocked in this environment, so current-version claims here are not verified.
 
 ---
@@ -57,7 +57,7 @@ Dates: 2026-11-11. Versions in `package.json` are ranges; exact versions get pin
 **Why:** Mandated; storage-state support; robust semantic locators; route interception for SSRF revalidation.
 **Limitation:** Single engine means Chromium-specific behavior; Firefox/WebKit are deferred.
 
-## ADR-009 Guided manual authentication transport — ACCEPTED, DEFERRED (PM decision 2026-11-11)
+## ADR-009 Guided manual authentication transport — ACCEPTED, DEFERRED (decision recorded 2026-11-11)
 
 **Decision:** Option A (remote isolated browser) remains the planned future approach. **Authenticated scanning is not part of the public-scanning MVP.** Remote-browser pixel streaming and the local capture helper (Option B) are **not implemented now**. The architecture stays extensible for future auth strategies (anonymous `scan_profiles` row, `profile_id` on pages/findings, `SessionManager` extension point); the auth-specific tables and endpoints are designed but **not created** until the auth phase is scheduled.
 **Future-consideration limitations (must be repeated in any future auth-phase design):** hardware-key/passkey (WebAuthn) logins, device-bound credentials, token-binding, corporate device-posture checks and some SSO flows cannot be completed in a remote streamed browser and are not captured by Playwright storage state. Option B would address some of these but moves session material to the user machine. Keyboard accessibility of a streamed canvas is a genuine design challenge for our own product.
@@ -105,7 +105,7 @@ Dates: 2026-11-11. Versions in `package.json` are ranges; exact versions get pin
 
 **Decision:** Docker + Compose for dev and small installs; GitHub Actions for CI; production runs the same images on a container orchestrator with workers on an isolated network segment. No Kubernetes-specific lock-in in the first release; manifests documented in Phase 10.
 
-## ADR-017 Domain verification — ACCEPTED (PM decision 2026-11-11)
+## ADR-017 Domain verification — ACCEPTED (decision recorded 2026-11-11)
 
 **Decision:** Scans may only target hostnames with a currently valid verification. Methods: **DNS TXT (primary)** and **well-known file (alternative)**. Audited admin attestation is **removed as a standalone proof method** (it is not proof). Internal/staging hosts that cannot publish DNS or a well-known file cannot be scanned in the MVP.
 **Persisted per domain:** `verification_method`, `status` (`pending|verified|failed|expired|revoked`), `token_hash`, `verified_at`, `last_verified_at`, `next_revalidate_at`, `failed_checks`, `verified_by`.
@@ -121,17 +121,17 @@ Dates: 2026-11-11. Versions in `package.json` are ranges; exact versions get pin
 - Development only: `ALLOW_PRIVATE_TARGETS=true` relaxes the SSRF policy so a local or intranet host can be verified and scanned over HTTP. Risk: with the flag on, the worker can reach private addresses. It must stay `false` in any shared or production environment, and the process logs a warning when it is on.
 - Organisation input is validated by schema (name length, slug format) before any verification work.
 
-## ADR-018 robots.txt policy — ACCEPTED (PM decision 2026-11-11; supersedes CRAWLER_ARCHITECTURE §5 draft)
+## ADR-018 robots.txt policy — ACCEPTED (decision recorded 2026-11-11; supersedes CRAWLER_ARCHITECTURE §5 draft)
 
 **Decision:** Default: **respect `Disallow` and honor `Crawl-delay`**. Domain verification **never** implies ignoring crawler restrictions. A verified-domain owner (role admin+) may enable an **explicit per-scan override**; it is recorded in the scan `config_snapshot` (`robotsOverride: {enabled, enabledBy, enabledAt, reason}`) and in the audit log, shown in scan detail and in reports, and requires a free-text reason. Rate limits and crawl-delay still apply under override unless separately changed. Disallowed URLs are recorded with coverage status `excluded_by_robots` (never silently dropped).
 **Cost:** small; robots parser + per-scan config field + audit event.
 
-## ADR-019 MVP scope, billing and MFA — ACCEPTED (PM decision 2026-11-11)
+## ADR-019 MVP scope, billing and MFA — ACCEPTED (decision recorded 2026-11-11)
 
 **Decision:** MVP = public-site scanning on verified domains (see roadmap vertical slice). **Deferred, not deleted:** authenticated crawling, guided authentication, session recording/replay, advanced state discovery, custom rule builder, scheduled scanning, GitHub/Jira integrations, public API and CLI, billing/subscriptions, enterprise administration. **Billing deferred**; per-org quotas only. **TOTP MFA is not an MVP blocker**; auth is kept extensible (credential/factor tables can be added without changing `users`/`sessions`). Still required in MVP: argon2id passwords, revocable server-side sessions, hashed scoped API keys for the app's own use, rate limiting/lockout, account recovery (email reset token, single-use, short-lived), CSRF.
 **Package manager:** npm workspaces confirmed (ADR-001); no pnpm migration.
 
-## ADR-020 SaaS proportionality — ACCEPTED (PM decision 2026-11-11)
+## ADR-020 SaaS proportionality — ACCEPTED (decision recorded 2026-11-11)
 
 See `SYSTEM_ARCHITECTURE.md` §Proportionality for the essential-vs-later table with implementation cost. Summary: modular monolith (two deployables, shared packages); Postgres + Redis + S3-compatible only; keep tenant isolation (RLS), SSRF defenses, encrypted secrets library and evidence integrity; defer KMS, partitioning, fair queueing, k6 perf suite, multi-region, enterprise admin.
 
@@ -169,7 +169,7 @@ See `SYSTEM_ARCHITECTURE.md` §Proportionality for the essential-vs-later table 
 **Why:** fewer dependencies for an app of this size; the product audits accessibility, so its own UI must pass axe with zero violations on the pages tested.
 **Consequence:** the earlier reference to Tailwind and shadcn/ui in ADR-002 is not followed. Revisit if the component count grows enough to justify a library.
 
-## ADR-026 Merged Phase 2 and anonymous quick check — ACCEPTED (PM decisions 2026-11-11)
+## ADR-026 Merged Phase 2 and anonymous quick check — ACCEPTED (product decisions recorded 2026-11-11)
 
 **Scope decision:** roadmap phases 2 to 4 are merged into one phase: SSRF and browser isolation gate first, then scan pipeline, accessibility engine and findings UI. Interaction tests (keyboard, focus, dialog, form, menu, tabs and accordion, dynamic content) run under a read-only policy with no form submission. Their findings are potential or manual unless a reproducible trace confirms them.
 

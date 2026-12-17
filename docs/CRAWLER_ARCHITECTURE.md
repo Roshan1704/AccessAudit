@@ -145,6 +145,6 @@ Fixture sites under `fixtures/` (static pages, SPA, infinite scroll, sitemap var
 
 Firefox/WebKit, PDF accessibility, native mobile apps, CAPTCHA solving, bypassing bot protection.
 
-## 14. MVP scope note (PM decision 2026-11-11)
+## 14. MVP crawler scope
 
 The MVP crawler covers **public, anonymous** scanning of verified domains only. Sections describing authenticated crawling (§2 profile handling beyond the anonymous profile, SessionManager implementations), navigation journeys, and state exploration (§6, `StateProducer`, `JourneyProducer`) are **DEFERRED**: the interfaces (`SessionManager`, `StateExplorer`, producer contract, `DiscoveryItem.authProfileId`) are kept as extension points, but no implementation, tables or endpoints are built in the MVP. Robots policy is governed by ADR-018 (§5).

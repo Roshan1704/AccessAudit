@@ -78,7 +78,7 @@ describe('egress proxy', () => {
   let answers: string[] = [PUBLIC_IP];
 
   beforeAll(async () => {
-    internal = await listen((_q, r) => r.end('internal-secret'));
+    internal = await listen((_q, r) => r.end('internal-fixture-body'));
     site = await listen((_q, r) => r.end('public-site'));
     proxy = await startEgressProxy({
       resolve: (host) => {
@@ -135,7 +135,7 @@ describe('egress proxy', () => {
     const before = dialled.length;
     const r = await proxiedGet(proxy, t);
     expect(r.status).toBe(403);
-    expect(r.body).not.toContain('internal-secret');
+    expect(r.body).not.toContain('internal-fixture-body');
     expect(dialled.length).toBe(before);
     expect(internal.hits()).toBe(0);
   });

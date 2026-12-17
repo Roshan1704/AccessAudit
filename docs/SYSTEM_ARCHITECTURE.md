@@ -150,7 +150,7 @@ Pino JSON logs with `requestId`, `scanId`, `jobId`, `orgId` (never PII/secrets; 
 
 Docker images per app (`web`, `api`, `worker`, `egress-proxy`). Compose for local/small installs; container orchestrator manifests documented for production. Workers run on a dedicated network segment whose only route out is the egress proxy. See ADR-011.
 
-## 10. Proportionality review (PM decision 2026-11-11; ADR-020)
+## 10. Proportionality review (ADR-020)
 
 Shape: **modular monolith** — two deployables (`api`, `worker`) plus `web`, sharing packages. Data stores: Postgres, Redis, S3-compatible storage only. No microservices, no service mesh, no separate search engine.
 
